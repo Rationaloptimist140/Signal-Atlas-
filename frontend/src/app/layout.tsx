@@ -3,6 +3,7 @@ import { GeistSans } from "geist/font/sans";
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import type { ReactNode } from "react";
+import { MotionProvider } from "@/components/motion";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -19,7 +20,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   await headers();
   return (
     <html lang="en-GB" className={`${GeistSans.variable} ${GeistMono.variable} dark`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans"><MotionProvider>{children}</MotionProvider></body>
     </html>
   );
 }

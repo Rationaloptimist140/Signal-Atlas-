@@ -8,6 +8,7 @@ import type { Dashboard } from "@/lib/types";
 import { formatNumber, timeAgo } from "@/lib/utils";
 import { EcosystemCard, GettingStarted, MomentumCard, OpportunityRadarCard, SetupChecklist } from "@/components/dashboard-sections";
 import { SignalCard, StatCard } from "@/components/intel";
+import { Reveal } from "@/components/motion";
 import { Card, CardHeader, EmptyState, ErrorState, PageHeader, Skeleton } from "@/components/ui";
 
 const STATS = [
@@ -29,15 +30,15 @@ export default function OverviewPage() {
 
       {error && !data ? <Card><ErrorState message={errorMessage(error)} onRetry={() => mutate()} /></Card> : (
         <section aria-label="Intelligence summary" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
-          {STATS.map(({ key, label, icon: Icon }) =>
+          {STATS.map(({ key, label, icon: Icon }, index) =>
             isLoading && !data ? <Skeleton key={key} className="h-[104px] rounded-xl" />
-              : <StatCard key={key} label={label} value={formatNumber(data?.summary[key])} hint={data?.summary_definitions[key]} icon={<Icon className="h-4 w-4" />} />)}
+              : <Reveal key={key} delay={index * 0.05}><StatCard label={label} value={data?.summary[key] ?? formatNumber(data?.summary[key])} hint={data?.summary_definitions[key]} icon={<Icon className="h-4 w-4" />} /></Reveal>)}
         </section>
       )}
 
       {data?.provenance.mode === "empty" ? <GettingStarted /> : (
         <>
-          <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+          <Reveal delay={0.1}><div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
             <MomentumCard />
             <Card className="flex flex-col">
               <CardHeader title={<span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-success animate-pulse-dot" />Emerging signals</span>}
@@ -48,9 +49,9 @@ export default function OverviewPage() {
                   : <EmptyState title="No signals yet" description="Signals appear once repositories have commit history or snapshots on more than one day." />}
               </div>
             </Card>
-          </div>
-          <OpportunityRadarCard />
-          <EcosystemCard />
+          </div></Reveal>
+          <Reveal delay={0.15}><OpportunityRadarCard /></Reveal>
+          <Reveal delay={0.2}><EcosystemCard /></Reveal>
         </>
       )}
       {data && <SetupChecklist setup={data.setup} />}
