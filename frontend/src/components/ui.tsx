@@ -3,13 +3,14 @@
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { cva, type VariantProps } from "class-variance-authority";
 import { AlertTriangle, Inbox, Loader2, X } from "lucide-react";
+import { motion } from "motion/react";
 import { forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
 
 // ----------------------------------------------------------------------------- Button
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-150 ease-out hover:-translate-y-px active:translate-y-0 active:scale-[0.97] motion-reduce:transform-none disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
@@ -40,7 +41,7 @@ Button.displayName = "Button";
 // ----------------------------------------------------------------------------- Card
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("min-w-0 rounded-xl border border-line bg-card shadow-card", className)} {...props} />;
+  return <div className={cn("min-w-0 rounded-xl border border-line bg-card shadow-card transition-[border-color,box-shadow] duration-300 ease-out", className)} {...props} />;
 }
 
 export function CardHeader({ title, description, action, className }: { title: ReactNode; description?: ReactNode; action?: ReactNode; className?: string }) {
@@ -182,7 +183,7 @@ export function Tabs<T extends string>({ tabs, value, onChange, className }: { t
           className={cn("relative whitespace-nowrap px-3 py-2.5 text-sm transition-colors", value === tab.value ? "text-ink" : "text-ink-muted hover:text-ink")}>
           {tab.label}
           {tab.count !== undefined && <span className="num ml-1.5 text-xs text-ink-faint">{tab.count}</span>}
-          {value === tab.value && <span className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" />}
+          {value === tab.value && <motion.span layoutId="tab-underline" className="absolute inset-x-2 -bottom-px h-0.5 rounded-full bg-primary" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
         </button>
       ))}
     </div>
@@ -207,7 +208,7 @@ export function ProgressBar({ value, max = 100, tone = "primary", className }: {
   const tones = { primary: "bg-primary", accent: "bg-accent", success: "bg-success", warning: "bg-warning", danger: "bg-danger" } as const;
   return (
     <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-white/[0.07]", className)} role="progressbar" aria-valuenow={Math.round(pct)} aria-valuemin={0} aria-valuemax={100}>
-      <div className={cn("h-full rounded-full transition-[width] duration-500", tones[tone])} style={{ width: `${pct}%` }} />
+      <div className={cn("h-full rounded-full transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none", tones[tone])} style={{ width: `${pct}%` }} />
     </div>
   );
 }

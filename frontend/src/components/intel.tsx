@@ -8,6 +8,8 @@ import { api, errorMessage, UPGRADE_EVENT, type ApiErrorDetail } from "@/lib/api
 import { useApi, useSession } from "@/lib/session";
 import type { Basis, Confidence, DataSource, Evidence, Metric, Opportunity, Score, Signal, Watchlist } from "@/lib/types";
 import { categoryLabel, cn, formatCompact, scoreTone, timeAgo, titleCase } from "@/lib/utils";
+import { AnimatePresence, motion } from "motion/react";
+import { AnimatedNumber } from "@/components/motion";
 import { Badge, Button, Card, Dialog, Notice, ProgressBar } from "@/components/ui";
 
 // ----------------------------------------------------------------------------- provenance & epistemic labels
@@ -81,7 +83,7 @@ export function ScoreRing({ score, size = 56, label }: { score: number | null | 
           strokeDasharray={circumference} strokeDashoffset={circumference * (1 - value / 100)} style={{ transition: "stroke-dashoffset 600ms ease" }} />
       </svg>
       <span className="num absolute inset-0 flex items-center justify-center font-semibold text-ink" style={{ fontSize: size * 0.3 }}>
-        {score === null || score === undefined ? "—" : Math.round(value)}
+        {score === null || score === undefined ? "—" : <><span className="sr-only">{Math.round(value)}</span><span aria-hidden><AnimatedNumber value={Math.round(value)} /></span></>}
       </span>
     </div>
   );
@@ -120,8 +122,9 @@ function MetricRow({ metric }: { metric: Metric }) {
         </div>
         <ChevronDown className={cn("h-4 w-4 shrink-0 text-ink-faint transition-transform", open && "rotate-180")} />
       </button>
-      {open && (
-        <div className="space-y-3 bg-surface/60 px-5 py-4 animate-fade-in">
+      <AnimatePresence initial={false}>{open && (
+        <motion.div key="detail" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden">
+        <div className="space-y-3 bg-surface/60 px-5 py-4">
           <p className="text-xs leading-relaxed text-ink-muted">{metric.explanation}</p>
           <EvidenceList evidence={metric.evidence} />
           {metric.missing.length > 0 && (
@@ -132,7 +135,8 @@ function MetricRow({ metric }: { metric: Metric }) {
           )}
           <p className="num text-2xs text-ink-faint">Metric confidence {(metric.confidence * 100).toFixed(0)}%</p>
         </div>
-      )}
+        </motion.div>
+      )}</AnimatePresence>
     </div>
   );
 }
@@ -204,7 +208,7 @@ export function SignalCard({ signal, compact }: { signal: Signal; compact?: bool
               {open ? "Hide" : "Show"} evidence ({signal.evidence.length})
             </button>
           </div>
-          {open && <div className="mt-3 rounded-lg border border-line bg-surface/60 p-3 animate-fade-in"><EvidenceList evidence={signal.evidence} /></div>}
+          <AnimatePresence initial={false}>{open && <motion.div key="evidence" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }} className="overflow-hidden"><div className="mt-3 rounded-lg border border-line bg-surface/60 p-3"><EvidenceList evidence={signal.evidence} /></div></motion.div>}</AnimatePresence>
         </div>
       </div>
     </article>
@@ -214,7 +218,7 @@ export function SignalCard({ signal, compact }: { signal: Signal; compact?: bool
 export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
   const top = [...opportunity.metrics].filter((m) => m.score !== null).sort((a, b) => (b.score ?? 0) - (a.score ?? 0)).slice(0, 3);
   return (
-    <Card className="group flex flex-col transition-colors hover:border-primary/40">
+    <Card className="group flex flex-col transition-[border-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg active:scale-[0.99] motion-reduce:transform-none">
       <Link href={`/opportunities/${opportunity.id}`} className="flex flex-1 flex-col p-5">
         <div className="flex items-start gap-4">
           <ScoreRing score={opportunity.score} label="Opportunity score" />
@@ -254,12 +258,12 @@ export function OpportunityCard({ opportunity }: { opportunity: Opportunity }) {
 
 export function StatCard({ label, value, hint, icon }: { label: string; value: ReactNode; hint?: string; icon?: ReactNode }) {
   return (
-    <Card className="p-4" title={hint}>
+    <Card className="p-4 transition-[border-color,transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:border-line-strong hover:shadow-lg motion-reduce:transform-none" title={hint}>
       <div className="flex items-center justify-between text-ink-faint">
         <span className="text-2xs font-semibold uppercase tracking-wider">{label}</span>
         {icon}
       </div>
-      <p className="num mt-2 text-2xl font-semibold tracking-tight text-ink">{value}</p>
+      <p className="num mt-2 text-2xl font-semibold tracking-tight text-ink">{typeof value === "number" ? <AnimatedNumber value={value} /> : value}</p>
       {hint && <p className="mt-1 line-clamp-2 text-2xs leading-snug text-ink-faint">{hint}</p>}
     </Card>
   );
